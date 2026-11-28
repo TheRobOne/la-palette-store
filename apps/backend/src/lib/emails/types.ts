@@ -94,6 +94,18 @@ export type RequestEmailData = EmailOrderData & {
 
 export type RenderedEmail = { subject: string; html: string; text: string }
 
+/** Account e-mails (specs/008-customer-accounts contracts/emails.md). */
+export type CustomerWelcomeEmailData = {
+  first_name: string | null
+  links: { account: string; shop: string }
+}
+
+/** `reset_url` carries the reset token — rendered into the e-mail only, never logged. */
+export type PasswordResetEmailData = {
+  email: string
+  reset_url: string
+}
+
 /** Staff moved the pickup of an order (display_id) or a request (status link). */
 export type RescheduledEmailData = (OrderEmailData | RequestEmailData) & {
   previous_term: EmailTerm
