@@ -104,15 +104,15 @@ with strict isolation (contracts store-api §6–§9).
 
 ### Tests for User Story 3
 
-- [ ] T016 [P] [US3] Unit tests `apps/backend/src/lib/__tests__/customer-orders.unit.spec.ts` for the DTO builders: list item (`term` incl. `rescheduled`, `fulfillment` pickup and delivery, `total`, `canceled`), detail (items, discount, invoice, notes, `request_cart_id`) equal to the e-mail data for the same input
-- [ ] T017 [US3] Integration tests in `customer-accounts.spec.ts` › US3: customer A with one order (with discount code and invoice) and one pending request; list and detail match `loadOrderEmailData` for that order; request listed with its state; staff reschedule (existing admin route) → `term` updated and `rescheduled: true`; customer B gets 404 for A's order id and an empty list; a guest order id → 404 for A; no token → 401; paging `limit`/`offset`, newest first; a guest order placed before A registered with A's e-mail is not listed (FR-021)
+- [x] T016 [P] [US3] Unit tests `apps/backend/src/lib/__tests__/customer-orders.unit.spec.ts` for the DTO builders: list item (`term` incl. `rescheduled`, `fulfillment` pickup and delivery, `total`, `canceled`), detail (items, discount, invoice, notes, `request_cart_id`) equal to the e-mail data for the same input
+- [x] T017 [US3] Integration tests in `customer-accounts.spec.ts` › US3: customer A with one order (with discount code and invoice) and one pending request; list and detail match `loadOrderEmailData` for that order; request listed with its state; staff reschedule (existing admin route) → `term` updated and `rescheduled: true`; customer B gets 404 for A's order id and an empty list; a guest order id → 404 for A; no token → 401; paging `limit`/`offset`, newest first; a guest order placed before A registered with A's e-mail is not listed (FR-021)
 
 ### Implementation for User Story 3
 
-- [ ] T018 [P] [US3] Pure DTO builders `toAccountOrderListItem` and `toAccountOrderDetail` in new `apps/backend/src/lib/customer-orders.ts`, reusing `bookingFulfillment` from `apps/backend/src/lib/request-dto.ts` and the item/discount/invoice/contact shapes of `apps/backend/src/lib/emails/data.ts` (extract shared pure helpers from `data.ts` if needed, without changing e-mail output)
-- [ ] T019 [US3] Loader in `apps/backend/src/lib/customer-orders.ts`: `listCustomerOrders(container, customerId, { limit, offset })` and `getCustomerOrder(container, customerId, orderId)` via `query.graph` (order filtered by `customer_id`, joined with the booking by `order_id`); `getCustomerOrder` returns null when `customer_id` differs
-- [ ] T020 [US3] Routes `apps/backend/src/api/store/catering/me/orders/route.ts` (GET list, `{ orders, count, limit, offset }`) and `apps/backend/src/api/store/catering/me/orders/[id]/route.ts` (GET detail, 404 via `MedusaError.Types.NOT_FOUND` when null); customer id only from `req.auth_context.actor_id`; query validator (`limit` 1–50 default 20, `offset` ≥ 0) in `apps/backend/src/api/validators/catering-customers.ts`, wired in `middlewares.ts`
-- [ ] T021 [US3] Route `apps/backend/src/api/store/catering/me/requests/route.ts`: bookings with `requires_confirmation` whose cart has `customer_id = actor_id`, newest first, each `toStoreRequest(...)` plus `fulfillment` and `cart_id` (contracts store-api §8); same paging validator
+- [x] T018 [P] [US3] Pure DTO builders `toAccountOrderListItem` and `toAccountOrderDetail` in new `apps/backend/src/lib/customer-orders.ts`, reusing `bookingFulfillment` from `apps/backend/src/lib/request-dto.ts` and the item/discount/invoice/contact shapes of `apps/backend/src/lib/emails/data.ts` (extract shared pure helpers from `data.ts` if needed, without changing e-mail output)
+- [x] T019 [US3] Loader in `apps/backend/src/lib/customer-orders.ts`: `listCustomerOrders(container, customerId, { limit, offset })` and `getCustomerOrder(container, customerId, orderId)` via `query.graph` (order filtered by `customer_id`, joined with the booking by `order_id`); `getCustomerOrder` returns null when `customer_id` differs
+- [x] T020 [US3] Routes `apps/backend/src/api/store/catering/me/orders/route.ts` (GET list, `{ orders, count, limit, offset }`) and `apps/backend/src/api/store/catering/me/orders/[id]/route.ts` (GET detail, 404 via `MedusaError.Types.NOT_FOUND` when null); customer id only from `req.auth_context.actor_id`; query validator (`limit` 1–50 default 20, `offset` ≥ 0) in `apps/backend/src/api/validators/catering-customers.ts`, wired in `middlewares.ts`
+- [x] T021 [US3] Route `apps/backend/src/api/store/catering/me/requests/route.ts`: bookings with `requires_confirmation` whose cart has `customer_id = actor_id`, newest first, each `toStoreRequest(...)` plus `fulfillment` and `cart_id` (contracts store-api §8); same paging validator
 
 **Checkpoint**: account history works and is isolated.
 
@@ -126,15 +126,15 @@ with strict isolation (contracts store-api §6–§9).
 
 ### Tests for User Story 4
 
-- [ ] T022 [P] [US4] Unit tests `apps/backend/src/lib/__tests__/marketing-consent.unit.spec.ts`: `readMarketingConsent(metadata)` → `{ given: false, at: null }` when absent; `marketingConsentMetadata(given, now)` returns both keys; `hasConsentKeys(metadata)` detects `marketing_consent` and `marketing_consent_at`
-- [ ] T023 [US4] Integration tests in `customer-accounts.spec.ts` › US4: `POST /store/catering/customers/me/marketing-consent { given: true }` → `{ marketing_consent: { given: true, at } }` with `at` within the last minute; then `false` stores a new date; `POST /store/customers/me` and `POST /store/customers` with `metadata.marketing_consent` → 400, other metadata keys still accepted; name and phone edit via native `POST /store/customers/me`; password change via login + `emailpass/update` works
+- [x] T022 [P] [US4] Unit tests `apps/backend/src/lib/__tests__/marketing-consent.unit.spec.ts`: `readMarketingConsent(metadata)` → `{ given: false, at: null }` when absent; `marketingConsentMetadata(given, now)` returns both keys; `hasConsentKeys(metadata)` detects `marketing_consent` and `marketing_consent_at`
+- [x] T023 [US4] Integration tests in `customer-accounts.spec.ts` › US4: `POST /store/catering/customers/me/marketing-consent { given: true }` → `{ marketing_consent: { given: true, at } }` with `at` within the last minute; then `false` stores a new date; `POST /store/customers/me` and `POST /store/customers` with `metadata.marketing_consent` → 400, other metadata keys still accepted; name and phone edit via native `POST /store/customers/me`; password change via login + `emailpass/update` works
 
 ### Implementation for User Story 4
 
-- [ ] T024 [P] [US4] Pure helpers in new `apps/backend/src/lib/marketing-consent.ts`: metadata keys `marketing_consent` (`true`/`false`) and `marketing_consent_at` (ISO date-time), `readMarketingConsent`, `marketingConsentMetadata`, `hasConsentKeys` (data-model.md "Customer")
-- [ ] T025 [US4] Workflow `apps/backend/src/workflows/set-marketing-consent.ts`: input `{ customer_id, given }`, merges the two keys into existing `customer.metadata` via `updateCustomersWorkflow` with the server time
-- [ ] T026 [US4] Route `apps/backend/src/api/store/catering/customers/me/marketing-consent/route.ts` (POST, body `{ given: boolean }` validated in `catering-customers.ts`) running T025 for `actor_id`, returning `{ marketing_consent: { given, at } }`
-- [ ] T027 [US4] Guard middleware in `apps/backend/src/api/middlewares.ts` for `POST /store/customers` and `POST /store/customers/me`: 400 "Zgodę marketingową zmienia się osobnym przełącznikiem." when `hasConsentKeys(req.body.metadata)` (research R-06)
+- [x] T024 [P] [US4] Pure helpers in new `apps/backend/src/lib/marketing-consent.ts`: metadata keys `marketing_consent` (`true`/`false`) and `marketing_consent_at` (ISO date-time), `readMarketingConsent`, `marketingConsentMetadata`, `hasConsentKeys` (data-model.md "Customer")
+- [x] T025 [US4] Workflow `apps/backend/src/workflows/set-marketing-consent.ts`: input `{ customer_id, given }`, merges the two keys into existing `customer.metadata` via `updateCustomersWorkflow` with the server time
+- [x] T026 [US4] Route `apps/backend/src/api/store/catering/customers/me/marketing-consent/route.ts` (POST, body `{ given: boolean }` validated in `catering-customers.ts`) running T025 for `actor_id`, returning `{ marketing_consent: { given, at } }`
+- [x] T027 [US4] Guard middleware in `apps/backend/src/api/middlewares.ts` for `POST /store/customers` and `POST /store/customers/me`: 400 "Zgodę marketingową zmienia się osobnym przełącznikiem." when `hasConsentKeys(req.body.metadata)` (research R-06)
 
 **Checkpoint**: GDPR consent requirements met on the backend.
 
@@ -148,14 +148,14 @@ with strict isolation (contracts store-api §6–§9).
 
 ### Tests for User Story 5
 
-- [ ] T028 [P] [US5] Unit test for the pure decision `googleLinkAction({ providerIdentity, existingAccount })` → `"link"` / `"create"` / error for a non-Google identity, in `apps/backend/src/lib/__tests__/google-customer.unit.spec.ts`
-- [ ] T029 [US5] Integration tests in `customer-accounts.spec.ts` › US5: create an auth identity directly through the Auth module service with provider `google`, `entity_id` = a fake `sub`, `user_metadata { email, given_name, family_name }`, and sign a token for it like Medusa does (`generateJwtToken` with `http.jwtSecret`, `actor_id: ""`, `auth_identity_id`); `POST /store/catering/customers/google` → `created: true`, welcome notification; for an e-mail with a password account → `created: false`, the same customer id, the password still works, the account's orders list unchanged; calling it with an emailpass registration token → 400; second call for an already linked identity → 409; `POST /auth/token/refresh` afterwards yields a token whose `actor_id` is the customer
+- [x] T028 [P] [US5] Unit test for the pure decision `googleLinkAction({ providerIdentity, existingAccount })` → `"link"` / `"create"` / error for a non-Google identity, in `apps/backend/src/lib/__tests__/google-customer.unit.spec.ts`
+- [x] T029 [US5] Integration tests in `customer-accounts.spec.ts` › US5: create an auth identity directly through the Auth module service with provider `google`, `entity_id` = a fake `sub`, `user_metadata { email, given_name, family_name }`, and sign a token for it like Medusa does (`generateJwtToken` with `http.jwtSecret`, `actor_id: ""`, `auth_identity_id`); `POST /store/catering/customers/google` → `created: true`, welcome notification; for an e-mail with a password account → `created: false`, the same customer id, the password still works, the account's orders list unchanged; calling it with an emailpass registration token → 400; second call for an already linked identity → 409; `POST /auth/token/refresh` afterwards yields a token whose `actor_id` is the customer
 
 ### Implementation for User Story 5
 
-- [ ] T030 [P] [US5] Pure helper `googleLinkAction` and `googleProfile(providerIdentity)` (email lower-cased, first/last name from `given_name`/`family_name`) in new `apps/backend/src/lib/google-customer.ts`
-- [ ] T031 [US5] Workflow `apps/backend/src/workflows/link-google-customer.ts`: input `{ auth_identity_id }`; load the identity with `provider_identities`; refuse if no `google` provider identity (400) or `app_metadata.customer_id` already set (409); find a customer with `has_account: true` and the Google e-mail → `setAuthAppMetadataStep({ authIdentityId, actorType: "customer", value: customer.id })`; else run `createCustomerAccountWorkflow` as a step with `{ email, first_name, last_name }` (welcome e-mail via T010); return `{ customer, created }`
-- [ ] T032 [US5] Route `apps/backend/src/api/store/catering/customers/google/route.ts` (POST) running T031 with `req.auth_context.auth_identity_id`, responding `{ customer, created }` (contracts store-api §2)
+- [x] T030 [P] [US5] Pure helper `googleLinkAction` and `googleProfile(providerIdentity)` (email lower-cased, first/last name from `given_name`/`family_name`) in new `apps/backend/src/lib/google-customer.ts`
+- [x] T031 [US5] Workflow `apps/backend/src/workflows/link-google-customer.ts`: input `{ auth_identity_id }`; load the identity with `provider_identities`; refuse if no `google` provider identity (400) or `app_metadata.customer_id` already set (409); find a customer with `has_account: true` and the Google e-mail → `setAuthAppMetadataStep({ authIdentityId, actorType: "customer", value: customer.id })`; else run `createCustomerAccountWorkflow` as a step with `{ email, first_name, last_name }` (welcome e-mail via T010); return `{ customer, created }`
+- [x] T032 [US5] Route `apps/backend/src/api/store/catering/customers/google/route.ts` (POST) running T031 with `req.auth_context.auth_identity_id`, responding `{ customer, created }` (contracts store-api §2)
 
 **Checkpoint**: Google works end-to-end once the Workspace client exists (quickstart §5).
 
@@ -169,13 +169,13 @@ with strict isolation (contracts store-api §6–§9).
 
 ### Tests for User Story 6
 
-- [ ] T033 [US6] Integration tests in `customer-accounts.spec.ts` › US6: customer with a password identity and a seeded Google identity (helper from T029) and one order; `DELETE /admin/customers/{id}` as admin → both identities gone (login 401, Google route token no longer resolves), the order still readable in `GET /admin/orders/{id}` with its e-mail and invoice metadata, registering again with the same e-mail creates a new customer with an empty `/store/catering/me/orders`
+- [x] T033 [US6] Integration tests in `customer-accounts.spec.ts` › US6: customer with a password identity and a seeded Google identity (helper from T029) and one order; `DELETE /admin/customers/{id}` as admin → both identities gone (login 401, Google route token no longer resolves), the order still readable in `GET /admin/orders/{id}` with its e-mail and invoice metadata, registering again with the same e-mail creates a new customer with an empty `/store/catering/me/orders`
 
 ### Implementation for User Story 6
 
-- [ ] T034 [P] [US6] Subscriber `apps/backend/src/subscribers/customer-deleted-identities.ts` on `customer.deleted`: list auth identities with `app_metadata.customer_id = id` through the Auth module and delete them (`deleteAuthIdentities`); log the count; errors logged, not thrown
-- [ ] T035 [P] [US6] Admin widget `apps/backend/src/admin/widgets/order-customer.tsx` (zone `order.details.side.after`): "Zamówienie z konta" + link `/app/customers/{customer_id}` when `customer.has_account`, else "Zamówienie jako gość" (fetch `/admin/orders/{id}?fields=customer.id,customer.has_account`; style like `order-invoice.tsx`)
-- [ ] T036 [P] [US6] Admin widget `apps/backend/src/admin/widgets/customer-marketing-consent.tsx` (zone `customer.details.after`): "Zgoda marketingowa: tak (od DD.MM.RRRR GG:MM)" / "nie (wycofana DD.MM.RRRR)" / "nie", from `customer.metadata` via `readMarketingConsent` (import from `src/lib/marketing-consent.ts` must stay dependency-free like `invoice-metadata.ts`), plus the hint "Usunięcie konta na prośbę klienta: menu ⋯ → Usuń. Zamówienia zostają."
+- [x] T034 [P] [US6] Subscriber `apps/backend/src/subscribers/customer-deleted-identities.ts` on `customer.deleted`: list auth identities with `app_metadata.customer_id = id` through the Auth module and delete them (`deleteAuthIdentities`); log the count; errors logged, not thrown
+- [x] T035 [P] [US6] Admin widget `apps/backend/src/admin/widgets/order-customer.tsx` (zone `order.details.side.after`): "Zamówienie z konta" + link `/app/customers/{customer_id}` when `customer.has_account`, else "Zamówienie jako gość" (fetch `/admin/orders/{id}?fields=customer.id,customer.has_account`; style like `order-invoice.tsx`)
+- [x] T036 [P] [US6] Admin widget `apps/backend/src/admin/widgets/customer-marketing-consent.tsx` (zone `customer.details.after`): "Zgoda marketingowa: tak (od DD.MM.RRRR GG:MM)" / "nie (wycofana DD.MM.RRRR)" / "nie", from `customer.metadata` via `readMarketingConsent` (import from `src/lib/marketing-consent.ts` must stay dependency-free like `invoice-metadata.ts`), plus the hint "Usunięcie konta na prośbę klienta: menu ⋯ → Usuń. Zamówienia zostają."
 
 **Checkpoint**: all stories done.
 
@@ -183,10 +183,10 @@ with strict isolation (contracts store-api §6–§9).
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T037 [P] Add a "Customer accounts" section to `apps/backend/AGENTS.md` (providers and env, 30-day token, custom routes, consent keys and guard, Google linking, deletion subscriber, what is native) and the two e-mails to its "E-mails" triggers list
-- [ ] T038 [P] Add the two templates to the catalogue table in `specs/006-transactional-emails/contracts/emails.md` with a link to specs/008 contracts/emails.md
+- [x] T037 [P] Add a "Customer accounts" section to `apps/backend/AGENTS.md` (providers and env, 30-day token, custom routes, consent keys and guard, Google linking, deletion subscriber, what is native) and the two e-mails to its "E-mails" triggers list
+- [x] T038 [P] Add the two templates to the catalogue table in `specs/006-transactional-emails/contracts/emails.md` with a link to specs/008 contracts/emails.md
 - [ ] T039 Run `pnpm run lint`, `pnpm run test:unit` and `pnpm run test:integration` (whole suite, guest checkout unchanged — SC-005) and note the result in the PR description (constitution VI)
-- [ ] T040 Update `docs/do-omowienia-z-managerem.md` §6 if any customer-facing text changed during implementation (AGENTS.md rule)
+- [x] T040 Update `docs/do-omowienia-z-managerem.md` §6 if any customer-facing text changed during implementation (AGENTS.md rule)
 
 ---
 

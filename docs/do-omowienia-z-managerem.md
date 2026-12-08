@@ -250,5 +250,24 @@ i na liście zapytań w panelu.
 - Komunikaty: „Konto z tym adresem e-mail już istnieje. Zaloguj się (także przez Google) albo
   zresetuj hasło.”,
   „Nie udało się zalogować przez Google. Spróbuj ponownie albo zaloguj się e-mailem.”
+- Teksty sklepu dopisane przy budowie stron konta (la-palette-garden,
+  `src/catering/content/account.ts`, chyba że podano inaczej):
+  - logowanie: „Konto nie jest potrzebne do zamówienia. Z kontem szybciej wypełnisz dane.”;
+  - rejestracja: „Zapiszemy Twoje dane do kolejnych zamówień. Zamawiać możesz też bez konta, jako
+    gość.” oraz „Zasady przetwarzania danych konta opisuje polityka prywatności.” (link);
+  - reset hasła: „Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła.”, po ustawieniu:
+    „Nowe hasło jest ustawione. Możesz się zalogować.”, niepełny link: „Ten link jest niepełny.
+    Poproś o nowy link do ustawienia hasła.”;
+  - błędy: „Hasło musi mieć co najmniej 8 znaków.”, „Hasła się różnią.”, „Obecne hasło jest
+    nieprawidłowe.”, „Sesja wygasła. Zaloguj się ponownie.”;
+  - strona konta: „Zmianę adresu e-mail konta zrobimy na prośbę wysłaną na
+    catering@lapalettegarden.pl.” (`components/account/ProfileForm.tsx`), opisy sekcji „Uzupełnimy
+    je w zamówieniu, gdy zaznaczysz fakturę na firmę.” i „Uzupełnimy go w zamówieniu, gdy
+    wybierzesz dostawę.” (`pages/account/AccountPage.tsx`);
+  - puste listy (etap 2): „Tu zobaczysz zamówienia złożone po zalogowaniu.”, „Tu zobaczysz
+    zapytania o termin wysłane po zalogowaniu.”;
+  - checkout zalogowanego: „Zamawiasz z konta {e-mail}. Na adres podany niżej wyślemy
+    potwierdzenie.” (`components/checkout/ContactStep.tsx`), „Zapisz dane do faktury w koncie”,
+    „Zapisz adres dostawy w koncie”.
 
 **Decyzja:** …

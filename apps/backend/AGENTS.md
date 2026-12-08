@@ -50,7 +50,8 @@ templates, subjects and required content in `contracts/emails.md`; delivery word
   `src/jobs/remind-staff-requests.ts` (every 15 min), `src/jobs/send-pickup-reminders.ts` (hourly,
   from 08:00 Warsaw the day before; not for orders placed < 24 h before the window),
   `src/jobs/retry-failed-notifications.ts` (every 15 min, up to 5 attempts within 24 h; updates the
-  failed row itself — research R-11).
+  failed row itself — research R-11); account e-mails `customer-welcome` and `password-reset`
+  (see "Customer accounts" below).
 - **Templates**: `src/lib/emails/templates/*` → `{ subject, html, text }` via the shared layout
   (`layout.ts`, inline brand colours copied from la-palette-garden `globals.css`); data from
   `src/lib/emails/data.ts`, stored on the notification so a retry renders the same e-mail.
@@ -90,9 +91,20 @@ Contract for the storefront: [specs/008-customer-accounts/contracts/store-api.md
   token's `jti`). Resource type `customer`. The reset link is a credential: it lives in the
   notification's data (needed for retries, valid 15 minutes, single-use) and must never be
   logged.
-- **Still to build** (tasks.md US3–US6): `/store/catering/me/*` account lists, marketing consent
-  route and guard, Google linking route, deletion cleanup subscriber, Admin widgets. The
-  middleware already authenticates `/store/catering/me*` and `/store/catering/customers/*`.
+- **Account lists** (`src/lib/customer-orders.ts`): `GET /store/catering/me/orders[/:id]` and
+  `/me/requests`, customer only from `req.auth_context.actor_id`; another customer's order is a
+  plain 404. The order detail reuses `loadOrderEmailData`, so it shows the e-mail's values; the
+  term comes from the booking (`rescheduled` = `rescheduled_at` set).
+- **Marketing consent**: `customer.metadata.marketing_consent` / `marketing_consent_at`
+  (`src/lib/marketing-consent.ts`, dependency-free for the Admin widget), changed only by
+  `POST /store/catering/customers/me/marketing-consent` (server time); the native
+  `POST /store/customers[/me]` reject those keys (400).
+- **Google**: `POST /store/catering/customers/google` (`src/workflows/link-google-customer.ts`)
+  takes an unregistered Google token and links it to the account with the same e-mail or
+  creates one; the storefront then calls `POST /auth/token/refresh`.
+- **Deletion**: staff use the native Admin delete; `src/subscribers/customer-deleted-identities.ts`
+  removes every auth identity of the customer. Orders stay.
+- **Admin widgets**: `order-customer.tsx` (account or guest) and `customer-marketing-consent.tsx`.
 
 ## Kontrakty dla storefrontu
 

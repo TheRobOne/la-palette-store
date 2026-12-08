@@ -27,6 +27,8 @@ import { AdminNotificationsQuery } from './validators/notifications'
 import { AdminPromotionMinOrderValueBody } from './validators/catering-promotions'
 import { MedusaError } from '@medusajs/framework/utils'
 import { invoiceAddressError, passwordError } from '../lib/customer-account-checks'
+import { CONSENT_GUARD_MESSAGE, hasConsentKeys } from '../lib/marketing-consent'
+import { StoreAccountListQuery, StoreMarketingConsentBody } from './validators/catering-customers'
 
 // Clarification: staging (and any non-`ALLOW_INDEXING=true` environment) is
 // public but must not be indexed by search engines — including /app (Admin).
@@ -51,6 +53,12 @@ function rejectWith(check: (body: unknown) => string | null) {
     }
     next()
   }
+}
+
+function consentKeysError(body: unknown) {
+  return hasConsentKeys((body as { metadata?: unknown } | null)?.metadata)
+    ? CONSENT_GUARD_MESSAGE
+    : null
 }
 
 // The product index declares filterable `status` and `sales_channel_ids`, so
@@ -178,6 +186,32 @@ export default defineMiddlewares({
       method: ['GET', 'POST', 'DELETE'],
       matcher: '/store/catering/customers/me*',
       middlewares: [authenticate('customer', ['bearer', 'session'])],
+    },
+    {
+      method: ['GET'],
+      matcher: '/store/catering/me/orders',
+      middlewares: [validateAndTransformQuery(StoreAccountListQuery, {})],
+    },
+    {
+      method: ['GET'],
+      matcher: '/store/catering/me/requests',
+      middlewares: [validateAndTransformQuery(StoreAccountListQuery, {})],
+    },
+    {
+      method: ['POST'],
+      matcher: '/store/catering/customers/me/marketing-consent',
+      middlewares: [validateAndTransformBody(StoreMarketingConsentBody)],
+    },
+    // spec 008 research R-06: consent changes only through its own route
+    {
+      method: ['POST'],
+      matcher: '/store/customers',
+      middlewares: [rejectWith(consentKeysError)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/store/customers/me',
+      middlewares: [rejectWith(consentKeysError)],
     },
     {
       method: ['POST'],
