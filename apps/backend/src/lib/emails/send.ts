@@ -11,7 +11,8 @@ import type { TemplateData, TemplateName } from "./templates"
  * - Errors are logged and swallowed — an e-mail never blocks or rolls back an
  *   order or a request (FR-008); the module has already recorded `failure`.
  */
-export type EmailResource = { type: "order" | "pickup_request"; id: string }
+/** `customer` = account e-mails (spec 008): welcome, password reset. */
+export type EmailResource = { type: "order" | "pickup_request" | "customer"; id: string }
 
 export type SendEmailInput<T extends TemplateName> = {
   template: T

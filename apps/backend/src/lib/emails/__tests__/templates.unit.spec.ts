@@ -1,5 +1,10 @@
 import { renderTemplate, TEMPLATES } from "../templates"
-import type { OrderEmailData, RequestEmailData } from "../types"
+import type {
+  CustomerWelcomeEmailData,
+  OrderEmailData,
+  PasswordResetEmailData,
+  RequestEmailData,
+} from "../types"
 
 const base = {
   term: { date: "2026-10-30", start: "10:00", end: "11:00" },
@@ -25,6 +30,20 @@ const base = {
 }
 
 const order: OrderEmailData = { ...base, order_id: "order_1", display_id: 42 }
+
+// spec 008 — account e-mails
+const welcome: CustomerWelcomeEmailData = {
+  first_name: "Anna",
+  links: {
+    account: "https://lapalettegarden.pl/catering/konto",
+    shop: "https://lapalettegarden.pl/catering",
+  },
+}
+const reset: PasswordResetEmailData = {
+  email: "anna@example.com",
+  reset_url: "https://lapalettegarden.pl/catering/konto/nowe-haslo?token=t.o.k&email=anna%40example.com",
+}
+const customerData: Record<string, unknown> = { "customer-welcome": welcome, "password-reset": reset }
 
 const request: RequestEmailData = {
   ...base,
@@ -139,11 +158,12 @@ describe("e-mail templates (unit)", () => {
     const previous_term = { date: "2026-10-29", start: "12:00", end: "13:00" }
     for (const name of Object.keys(TEMPLATES)) {
       const data =
-        name === "pickup-rescheduled"
+        customerData[name] ??
+        (name === "pickup-rescheduled"
           ? { ...order, previous_term }
           : name.includes("request")
             ? request
-            : order
+            : order)
       const { subject, html, text } = renderTemplate(name, data)
       expect(subject.length).toBeGreaterThan(5)
       expect(html).toContain('lang="pl"')
@@ -255,6 +275,7 @@ describe("delivery e-mails (unit)", () => {
 
   it("keeps pickup e-mails unchanged when fulfillment is absent or pickup", () => {
     for (const name of Object.keys(TEMPLATES) as (keyof typeof TEMPLATES)[]) {
+      if (name in customerData) continue
       const data = name.startsWith("request") || name.startsWith("staff-request") || name === "staff-new-request"
         ? request
         : { ...order, previous_term: base.term }
@@ -302,5 +323,34 @@ describe("discount codes in e-mails (unit, discount codes)", () => {
     const { text } = renderTemplate("order-confirmation", { ...order, discount: null })
     expect(text).not.toContain("Rabat")
     expect(text).toContain("Razem: 364,00 zł")
+  })
+})
+
+describe("account e-mails (unit, spec 008)", () => {
+  it("welcome: greeting, account link and the not-you line", () => {
+    const { subject, text, html } = renderTemplate("customer-welcome", welcome)
+    expect(subject).toBe("Witamy w La Palette Garden – Catering")
+    expect(text).toContain("Dzień dobry, Anna!")
+    expect(text).toContain(welcome.links.account)
+    expect(text).toContain(
+      "Jeśli to nie Ty zakładałeś konto, napisz do nas na catering@lapalettegarden.pl."
+    )
+    expect(html).toContain(welcome.links.account)
+  })
+
+  it("welcome without a first name", () => {
+    expect(renderTemplate("customer-welcome", { ...welcome, first_name: null }).text).toContain(
+      "Dzień dobry!"
+    )
+  })
+
+  it("password reset: button with the link and the 15-minute note", () => {
+    const { subject, text, html } = renderTemplate("password-reset", reset)
+    expect(subject).toBe("Ustaw nowe hasło")
+    expect(text).toContain(reset.reset_url)
+    expect(html).toContain("nowe-haslo?token=t.o.k&amp;email=anna%40example.com")
+    expect(text).toContain(
+      "Link jest ważny 15 minut. Jeśli nie prosiłeś o zmianę hasła, zignoruj tę wiadomość."
+    )
   })
 })

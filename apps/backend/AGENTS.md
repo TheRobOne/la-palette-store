@@ -50,7 +50,8 @@ templates, subjects and required content in `contracts/emails.md`; delivery word
   `src/jobs/remind-staff-requests.ts` (every 15 min), `src/jobs/send-pickup-reminders.ts` (hourly,
   from 08:00 Warsaw the day before; not for orders placed < 24 h before the window),
   `src/jobs/retry-failed-notifications.ts` (every 15 min, up to 5 attempts within 24 h; updates the
-  failed row itself — research R-11).
+  failed row itself — research R-11); account e-mails `customer-welcome` and `password-reset`
+  (see "Customer accounts" below).
 - **Templates**: `src/lib/emails/templates/*` → `{ subject, html, text }` via the shared layout
   (`layout.ts`, inline brand colours copied from la-palette-garden `globals.css`); data from
   `src/lib/emails/data.ts`, stored on the notification so a retry renders the same e-mail.
@@ -68,6 +69,42 @@ templates, subjects and required content in `contracts/emails.md`; delivery word
 - **Staff settings**: Admin → Settings → Store widget (`src/admin/widgets/notification-settings.tsx`)
   — store metadata `catering_staff_email` (empty = no staff e-mails) and
   `catering_staff_reminder_hours` (1–24, default 4).
+
+## Customer accounts (spec 008)
+
+Contract for the storefront: [specs/008-customer-accounts/contracts/store-api.md](../../specs/008-customer-accounts/contracts/store-api.md).
+
+- **Native first**: registration, login, password reset, cart transfer on login
+  (`POST /store/carts/:id/customer`), profile and saved addresses are Medusa's own routes. Orders
+  of a logged-in cart get `customer_id` automatically; a guest cart whose e-mail belongs to an
+  account is attached to that account by Medusa (research R-05).
+- **Config** (`medusa-config.ts`): Auth module with `emailpass` always and `google` only when
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` are set;
+  `http.jwtExpiresIn` = `JWT_EXPIRES_IN` (default `30d`); `authMethodsPerActor` keeps admin users
+  on e-mail only.
+- **Our checks** in `src/api/middlewares.ts` via `src/lib/customer-account-checks.ts`: password
+  ≥ 8 characters on `emailpass/register` and `/update`; saved invoice data
+  (`metadata.nip` on a customer address) needs a valid NIP and `company`.
+- **E-mails**: `customer-welcome` (`src/subscribers/email-customer-welcome.ts`, `customer.created`
+  with `has_account` only — guest checkouts emit the same event) and `password-reset`
+  (`src/subscribers/email-password-reset.ts`, `auth.password_reset` for customers; key is the
+  token's `jti`). Resource type `customer`. The reset link is a credential: it lives in the
+  notification's data (needed for retries, valid 15 minutes, single-use) and must never be
+  logged.
+- **Account lists** (`src/lib/customer-orders.ts`): `GET /store/catering/me/orders[/:id]` and
+  `/me/requests`, customer only from `req.auth_context.actor_id`; another customer's order is a
+  plain 404. The order detail reuses `loadOrderEmailData`, so it shows the e-mail's values; the
+  term comes from the booking (`rescheduled` = `rescheduled_at` set).
+- **Marketing consent**: `customer.metadata.marketing_consent` / `marketing_consent_at`
+  (`src/lib/marketing-consent.ts`, dependency-free for the Admin widget), changed only by
+  `POST /store/catering/customers/me/marketing-consent` (server time); the native
+  `POST /store/customers[/me]` reject those keys (400).
+- **Google**: `POST /store/catering/customers/google` (`src/workflows/link-google-customer.ts`)
+  takes an unregistered Google token and links it to the account with the same e-mail or
+  creates one; the storefront then calls `POST /auth/token/refresh`.
+- **Deletion**: staff use the native Admin delete; `src/subscribers/customer-deleted-identities.ts`
+  removes every auth identity of the customer. Orders stay.
+- **Admin widgets**: `order-customer.tsx` (account or guest) and `customer-marketing-consent.tsx`.
 
 ## Kontrakty dla storefrontu
 

@@ -151,7 +151,7 @@ Zapytania spoza stref przyjmujemy z całej Polski.
 
 ## 5. Kody rabatowe
 
-Klient wpisuje kod w koszyku. Rabat widać w koszyku, w zamówieniu, na potwierdzeniu, w mailach
+Klient wpisuje kod w koszyku albo w kroku checkoutu „Kod rabatowy” (jak na megustacatering.pl). Rabat widać w koszyku, w zamówieniu, na potwierdzeniu, w mailach
 i na liście zapytań w panelu.
 
 ### Jak założyć kod (panel → Promocje → Utwórz)
@@ -193,6 +193,10 @@ i na liście zapytań w panelu.
   (`src/catering/components/cart/CartContents.tsx`): „Kod … przestał obejmować koszyk — sprawdź
   jego warunki, np. minimalną wartość zamówienia.”
 - Linia w mailach i podsumowaniach: „Rabat (KOD): −X zł”.
+- Krok checkoutu (`src/catering/components/checkout/DiscountStep.tsx`): nagłówek „Masz kod
+  rabatowy?”, opis „Oba pola są opcjonalne — jeśli nie masz kodu, przejdź dalej.”; w podsumowaniu
+  zamówienia (`SummaryStep.tsx`) blok „Kod rabatowy i uwagi” z „Kod: …” albo „Bez kodu rabatowego”.
+- Faktura przeniesiona do kroku „Kontakt” (`ContactStep.tsx`): „Chcę fakturę na firmę (B2B)”.
 
 ### Do ustalenia
 
@@ -204,9 +208,66 @@ i na liście zapytań w panelu.
 
 **Decyzja:** …
 
-## 6. Na później (bez pilności)
+## 6. Konta klientów
 
-- **Konta klientów** (historia zamówień, ponowne zamówienie, zapamiętane dane do faktury) —
-  proponujemy dopiero po starcie, gdy pojawią się stali klienci firmowi. Czy są tacy już teraz?
+### Ustalone 23.11.2026
+
+- **Konta dla wszystkich klientów**, prywatnych i firm. Cel: sklep ma wyglądać profesjonalnie,
+  jak każdy sklep z możliwością założenia konta. Zakup jako gość zostaje.
+- **Logowanie**: e-mail i hasło oraz **logowanie przez Google**.
+- **Wcześniejsze zamówienia gościa**: na start **nie podpinamy** ich do konta. Konto pokazuje
+  zamówienia złożone po zalogowaniu. Do wiadomości: zamówienie złożone bez logowania, ale na
+  adres e-mail, który ma już konto, Medusa sama dopisuje do tego konta (właściciel adresu i tak
+  dostaje maile o tym zamówieniu). Ewentualnie później (wymaga potwierdzenia, że klient jest
+  właścicielem adresu e-mail, inaczej ktoś mógłby założyć konto na cudzy e-mail i zobaczyć
+  cudze zamówienia).
+- **Korzyści za konto** (rabat, ceny dla firm): możliwe w przyszłości, na start **bez korzyści**.
+- **Polityka prywatności i regulamin**: najpierw zaślepka, gotowa treść później (dostarcza
+  manager). Konto to nowy cel przetwarzania danych, więc pełna treść jest potrzebna przed startem
+  kont na produkcji.
+- **Google Cloud**: firma ma Google Workspace; projekt i ekran zgody (nazwa, logo, link do
+  polityki prywatności) wyklikuje administrator Workspace według instrukcji od nas.
+- **Usunięcie konta (RODO)**: klient prosi mailem, obsługa usuwa konto w panelu. Odpowiedź
+  najpóźniej w ciągu miesiąca. Zamówienia zostają (obowiązek księgowy), dane konta znikają.
+  Informacja o tym trafi do polityki prywatności i na stronę konta.
+- **Zgoda marketingowa** zbierana przy rejestracji: osobne, domyślnie niezaznaczone pole,
+  zapisujemy datę udzielenia zgody.
+- **Bez weryfikacji adresu e-mail** przy rejestracji; zamiast niej mail powitalny z informacją
+  „to nie Ty? napisz do nas”. Ochrona przed botami: reguła limitu żądań w Vercel Firewall na
+  stronach logowania i rejestracji, bez kodu.
+
+### Do akceptacji (teksty, spec 008)
+
+- Mail powitalny, temat „Witamy w La Palette Garden – Catering”, z linijką „Jeśli to nie Ty
+  zakładałeś konto, napisz do nas na catering@lapalettegarden.pl.”
+- Mail z resetem hasła, temat „Ustaw nowe hasło”: „Link jest ważny 15 minut. Jeśli nie prosiłeś
+  o zmianę hasła, zignoruj tę wiadomość.”
+- Zgoda marketingowa: „Chcę otrzymywać e-mailem informacje o ofertach i nowościach La Palette
+  Garden. Zgodę mogę wycofać w każdej chwili w koncie.”
+- Na stronie konta: „Aby usunąć konto, napisz na catering@lapalettegarden.pl z adresu
+  przypisanego do konta. Usuniemy je w ciągu 30 dni; złożone zamówienia zostają w naszej
+  dokumentacji księgowej.”
+- Komunikaty: „Konto z tym adresem e-mail już istnieje. Zaloguj się (także przez Google) albo
+  zresetuj hasło.”,
+  „Nie udało się zalogować przez Google. Spróbuj ponownie albo zaloguj się e-mailem.”
+- Teksty sklepu dopisane przy budowie stron konta (la-palette-garden,
+  `src/catering/content/account.ts`, chyba że podano inaczej):
+  - logowanie: „Konto nie jest potrzebne do zamówienia. Z kontem szybciej wypełnisz dane.”;
+  - rejestracja: „Zapiszemy Twoje dane do kolejnych zamówień. Zamawiać możesz też bez konta, jako
+    gość.” oraz „Zasady przetwarzania danych konta opisuje polityka prywatności.” (link);
+  - reset hasła: „Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła.”, po ustawieniu:
+    „Nowe hasło jest ustawione. Możesz się zalogować.”, niepełny link: „Ten link jest niepełny.
+    Poproś o nowy link do ustawienia hasła.”;
+  - błędy: „Hasło musi mieć co najmniej 8 znaków.”, „Hasła się różnią.”, „Obecne hasło jest
+    nieprawidłowe.”, „Sesja wygasła. Zaloguj się ponownie.”;
+  - strona konta: „Zmianę adresu e-mail konta zrobimy na prośbę wysłaną na
+    catering@lapalettegarden.pl.” (`components/account/ProfileForm.tsx`), opisy sekcji „Uzupełnimy
+    je w zamówieniu, gdy zaznaczysz fakturę na firmę.” i „Uzupełnimy go w zamówieniu, gdy
+    wybierzesz dostawę.” (`pages/account/AccountPage.tsx`);
+  - puste listy (etap 2): „Tu zobaczysz zamówienia złożone po zalogowaniu.”, „Tu zobaczysz
+    zapytania o termin wysłane po zalogowaniu.”;
+  - checkout zalogowanego: „Zamawiasz z konta {e-mail}. Na adres podany niżej wyślemy
+    potwierdzenie.” (`components/checkout/ContactStep.tsx`), „Zapisz dane do faktury w koncie”,
+    „Zapisz adres dostawy w koncie”.
 
 **Decyzja:** …

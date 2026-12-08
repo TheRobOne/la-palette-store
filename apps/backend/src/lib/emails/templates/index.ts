@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import type { OrderEmailData, RenderedEmail, RequestEmailData } from "../types"
+import { customerWelcome, passwordReset } from "./customer"
 import { orderConfirmation, staffNewOrder } from "./order"
 import { orderCanceled, pickupReminder, pickupRescheduled } from "./pickup"
 import {
@@ -29,6 +30,8 @@ export const TEMPLATES = {
   "pickup-rescheduled": pickupRescheduled,
   "order-canceled": orderCanceled,
   "pickup-reminder": pickupReminder,
+  "customer-welcome": customerWelcome,
+  "password-reset": passwordReset,
 } as const satisfies Record<string, (data: never) => RenderedEmail>
 
 export type TemplateName = keyof typeof TEMPLATES

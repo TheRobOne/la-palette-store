@@ -90,6 +90,17 @@ export function emailLinks() {
   return { shop: `${shop}/catering`, terms: `${shop}/catering/regulamin`, admin: `${admin}/app` }
 }
 
+/** Links of the account e-mails (spec 008). Both reset values are URL-encoded. */
+export function customerEmailLinks() {
+  const { shop } = emailLinks()
+  return {
+    shop,
+    account: `${shop}/konto`,
+    resetPassword: (token: string, email: string) =>
+      `${shop}/konto/nowe-haslo?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`,
+  }
+}
+
 function items(lines: LineLike[] | null | undefined): EmailItem[] {
   return (lines ?? []).map((line) => {
     const title = line.product_title || line.title || "Produkt"

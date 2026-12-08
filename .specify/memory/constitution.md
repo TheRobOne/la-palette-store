@@ -1,27 +1,39 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 2.4.0 → 2.4.1
-Bump rationale: PATCH — wording of how delivery zones are implemented; the rules (delivery at
-launch, zones by postal code, prices in the Admin, pickup unchanged, no distance pricing) are
-unchanged.
+Version change: 2.4.1 → 2.5.0
+Bump rationale: MINOR — materially expanded guidance: optional customer accounts (manager
+decisions 2026-11-23, docs/do-omowienia-z-managerem.md section 6). No principle removed or
+redefined; guest checkout stays.
 
 Modified principles:
-- II. Event-Catering Ordering UX — zones are lists of full postal codes (XX-XXX), no partial
-  codes.
+- II. Event-Catering Ordering UX — optional account (e-mail + password or Google), never
+  required; prefilled checkout; account lists orders/requests placed while logged in; no
+  guest-order linking, no e-mail verification (welcome e-mail instead), no account perks.
+- IV. Food & Consumer-Law Transparency — marketing consent (separate, unticked, dated);
+  account deletion on e-mail request within one month, orders kept; privacy policy and terms
+  cover accounts before production.
+- VI. Tested Critical Commerce Paths — registration/login, own-data isolation, guest cart
+  attached on login.
+- VIII. Backend as Source of Truth & Store API Contracts — backend decides order ownership;
+  Store API never exposes another customer's data.
 
 Changed sections:
-- Technology Stack & Constraints → Fulfillment: price from our postal-code zones in the catering
-  module instead of Medusa `zip` geo zones with one option per zone (they also compare the city
-  by equality — specs/007-delivery-zones research R-01).
+- Technology Stack & Constraints → Store API client (customer token server-side in an
+  httpOnly cookie scoped to /catering; catalog stays static) and new Customer authentication
+  bullet (Medusa Auth module: emailpass + Google; no third-party identity service; Vercel
+  Firewall rate limit; Google OAuth client in the company Google Workspace).
 
 Added sections: none
 Removed sections: none
 Follow-up TODOs: none.
 
 Documents requiring updates:
-- ✅ specs/007-delivery-zones/* — already written against this wording.
-- ⚠ apps/backend/AGENTS.md "Fulfillment" — updated with the 007 implementation.
+- ⚠ specs/008-customer-accounts/* — to be written against this wording.
+- ⚠ la-palette-garden src/catering/AGENTS.md — cookies section ("the only cookie file",
+  `_medusa_cart_id`) must add the customer auth cookie and the logged-in cart rules.
+- ⚠ apps/backend/AGENTS.md "E-mails" — add the auth e-mails (password reset, welcome) when
+  008 is implemented.
 - ✅ .specify/templates/* — read principles at runtime; no change needed.
 -->
 
@@ -76,7 +88,15 @@ business requirement, even though its code lives outside this repository:
   MUST be saved on the order and visible to staff in the Admin.
 - The path from landing page to placed order MUST remain short: product → cart → checkout
   (contact, fulfillment method, date/slot, payment) → confirmation, with guest checkout
-  allowed.
+  allowed. An account MUST never be required to order or to send an on-request request.
+- **Customer accounts** are optional: the customer MAY register and log in with e-mail and
+  password or with Google. For a logged-in customer the checkout MUST be prefilled from the
+  account (contact data, saved company invoice data), and the account MUST list the orders and
+  on-request requests placed while logged in. Rules:
+  - orders placed as a guest before registering are NOT linked to the account (linking needs
+    proof of e-mail ownership and is out of scope until e-mail verification exists);
+  - registration does not verify the e-mail address; a welcome e-mail is sent instead;
+  - an account gives no perks (discounts, company prices) until a feature adds them.
 - **On-request terms**: staff MAY mark pickup or delivery windows (e.g. days the kitchen does
   not normally work) as requiring confirmation; a delivery address outside every zone always
   requires confirmation. For such an order the path is: product → cart → checkout
@@ -129,6 +149,12 @@ same place; reusing our own assets keeps it consistent while third-party content
   cancellation rules for perishable, date-bound goods.
 - Customer personal data MUST be collected only as needed for fulfilment and stored only in
   Medusa or explicitly approved processors.
+- Marketing consent MAY be collected at registration only as a separate, unticked checkbox,
+  with the date of consent stored; it MUST NOT be a condition of creating an account.
+- An account is deleted on the customer's e-mail request, by staff in the Admin, within one
+  month. Orders are kept (accounting duty); the account and its personal data are removed.
+- The privacy policy and terms MUST cover customer accounts before accounts are enabled in
+  production; a placeholder is allowed outside production.
 
 Rationale: selling food online carries legal disclosure obligations; allergen errors are a
 health risk, not just a bug.
@@ -155,7 +181,9 @@ Rationale: most catering orders are browsed on phones; slow or inaccessible page
   and the full checkout-to-order flow for both pickup and delivery, and — for
   on-request terms — sending a request, staff confirmation, staff decline, expiry of an
   unanswered request and expiry of a confirmed but unpaid order, each including the release of
-  capacity.
+  capacity — and, for customer accounts, registration and login with e-mail and password, that
+  a customer can read only their own orders, requests and data, and that a cart started as a
+  guest is attached to the customer on login.
 - Custom Medusa modules and workflows MUST have integration tests using Medusa's testing
   tooling; the checkout-to-order flow MUST have an end-to-end test through the Store API
   (HTTP integration tests) against a seeded database, including rejection of orders that
@@ -192,6 +220,9 @@ itself.
   confirmation, accept a request only for such a window, hold its capacity, enforce the
   response and payment deadlines, and refuse payment for a request that was not confirmed or
   whose payment time has passed.
+- The backend is the single source of truth for which orders and requests belong to a
+  customer account; the Store API MUST NOT return another customer's orders, requests or
+  personal data, whatever identifiers the storefront sends.
 - The storefront MAY validate the same rules for UX, but MUST NOT be the only place a rule is
   enforced, and MUST NOT hard-code rule values the backend can provide.
 - Every feature that adds or changes Store API behaviour (routes, request/response shapes,
@@ -216,7 +247,15 @@ contracts keep two repositories in sync.
 - **Store API client**: the storefront is built in the la-palette-garden repository (company
   website, Next.js) under `lapalettegarden.pl/catering`, in a dedicated `src/catering`
   module. It MUST call the Store API with `@medusajs/js-sdk` only on the server (Server
-  Components / Server Actions), authenticated with a publishable API key.
+  Components / Server Actions), authenticated with a publishable API key and, for a
+  logged-in customer, the customer's auth token. The token MUST be kept only server-side, in
+  an httpOnly cookie scoped to `/catering`; catalog pages MUST stay static (login state is read
+  client-side after mount, like the cart counter).
+- **Customer authentication**: Medusa's Auth module with the built-in e-mail/password
+  (`emailpass`) and Google providers. A third-party identity service (Auth0, Clerk, etc.) is
+  out of scope under Principle VII. The Google OAuth client is created in the company's Google
+  Workspace. Protection against brute-force login and sign-up abuse is a rate-limit rule in
+  the Vercel Firewall on the login and registration pages, not custom code.
 - **Client SDK version alignment**: the `@medusajs/js-sdk` and `@medusajs/types` versions in
   la-palette-garden MUST match the Medusa version pinned in this repository; a Medusa upgrade
   here requires a coordinated upgrade in la-palette-garden.
@@ -299,4 +338,4 @@ contracts keep two repositories in sync.
   AGENTS.md MUST reference this constitution rather than restate it.
 - Compliance is reviewed at each Medusa upgrade and at least once per quarter.
 
-**Version**: 2.4.1 | **Ratified**: 2026-09-28 | **Last Amended**: 2026-10-27
+**Version**: 2.5.0 | **Ratified**: 2026-09-28 | **Last Amended**: 2026-11-23

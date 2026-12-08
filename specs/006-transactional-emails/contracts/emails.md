@@ -18,6 +18,7 @@ required content; final wording is reviewed with the manager (task T040).
 | `pickup-rescheduled` | `Zmiana terminu odbioru: {new date}` | previous and new date + window, pickup address, order no. or status link |
 | `order-canceled` | `Zamówienie nr {display_id} zostało anulowane` | order no., term, information about the refund for paid orders (text agreed with the manager), contact |
 | `pickup-reminder` | `Jutro odbiór zamówienia nr {display_id}` | date + window, pickup address with map link, items, contact |
+| `customer-welcome`, `password-reset` | see [specs/008 contracts/emails.md](../../008-customer-accounts/contracts/emails.md) | account e-mails (spec 008) |
 
 ## Staff (`catering_staff_email`)
 
