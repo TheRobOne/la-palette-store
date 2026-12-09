@@ -271,3 +271,27 @@ i na liście zapytań w panelu.
     „Zapisz adres dostawy w koncie”.
 
 **Decyzja:** …
+
+## 7. Kategorie produktów
+
+### Ustalone 9.12.2026
+
+Wdrożona lista kategorii od managera (kolejność jak w sklepie): Boxy wytrawne, Boxy słodkie,
+Finger food, Dania obiadowe, Dla dzieci, Napoje, Przerwa kawowa, Kompozycje śniadaniowe (na
+razie nieaktywna, niewidoczna w sklepie; włącza się ją w panelu: Produkty → Kategorie).
+
+- „Przerwy kawowe” to teraz „Przerwa kawowa”, adres `/catering/przerwa-kawowa`.
+
+### Założenia do potwierdzenia
+
+- 5 bowli przenieśliśmy do „Dań obiadowych”, a 4 desery w słoikach (Lotus, Oreo, Kinder Bueno,
+  Skyrnik) do „Boxów słodkich”. Kategorii „Bowle” i „Desery” nie ma już na liście.
+
+### Do ustalenia
+
+- Które produkty trafiają do „Finger food”? Kategoria jest widoczna w sklepie, ale pusta (strona
+  pokazuje „Brak produktów w tej kategorii”). Kandydaci z boxów wytrawnych: Mini Burgerki,
+  Bułeczki Bao, Tartaletki, Muffiny, Street Food. Przenosimy je czy mają być w obu kategoriach?
+- Co będzie w „Kompozycjach śniadaniowych” i kiedy je włączamy?
+
+**Decyzja:** …

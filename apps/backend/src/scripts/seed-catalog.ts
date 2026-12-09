@@ -18,6 +18,8 @@ import {
   createProductsWorkflow,
   deleteProductCategoriesWorkflow,
   deleteProductsWorkflow,
+  updateProductCategoriesWorkflow,
+  updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
 import { revalidateStorefront } from "../lib/storefront-revalidation"
 import { CATERING_MODULE } from "../modules/catering"
@@ -29,7 +31,15 @@ import {
 } from "./data/catalog"
 
 const SALES_CHANNEL_NAME = "Sklep internetowy"
-const RETIRED_CATEGORY_HANDLES = ["finger-food"]
+/** Old handle → new handle: the category is renamed in place, products stay. */
+const RENAMED_CATEGORIES: Record<string, string> = {
+  "przerwy-kawowe": "przerwa-kawowa",
+}
+/** Old handle → handle its products move to; the old category is then deleted. */
+const MERGED_CATEGORIES: Record<string, string> = {
+  bowle: "dania-obiadowe",
+  desery: "boxy-slodkie",
+}
 const PLACEHOLDER_COUNT = 6
 
 export default async function seedCatalog({ container }: ExecArgs) {
@@ -72,39 +82,93 @@ export default async function seedCatalog({ container }: ExecArgs) {
     logger.info(`Removed ${samples.length} sample products.`)
   }
 
-  const { data: retiredCategories } = await query.graph({
-    entity: "product_category",
-    fields: ["id"],
-    filters: { handle: RETIRED_CATEGORY_HANDLES },
-  })
-  if (retiredCategories.length > 0) {
-    await deleteProductCategoriesWorkflow(container).run({
-      input: retiredCategories.map((c) => c.id),
+  // --- Categories --------------------------------------------------------
+  const findCategory = async (handle: string) => {
+    const { data } = await query.graph({
+      entity: "product_category",
+      fields: ["id", "rank"],
+      filters: { handle },
     })
-    logger.info(`Removed ${retiredCategories.length} retired categories.`)
+    return data[0]
   }
 
-  // --- Categories --------------------------------------------------------
-  const categoryIds: Record<string, string> = {}
-  for (const [rank, category] of CATALOG_CATEGORIES.entries()) {
-    const { data: existing } = await query.graph({
-      entity: "product_category",
-      fields: ["id"],
-      filters: { handle: category.handle },
+  for (const [from, to] of Object.entries(RENAMED_CATEGORIES)) {
+    const old = await findCategory(from)
+    if (!old || (await findCategory(to))) {
+      continue
+    }
+    const target = CATALOG_CATEGORIES.find((c) => c.handle === to)
+    await updateProductCategoriesWorkflow(container).run({
+      input: {
+        selector: { id: old.id },
+        update: { handle: to, ...(target && { name: target.name }) },
+      },
     })
-    if (existing[0]) {
-      categoryIds[category.handle] = existing[0].id
+    logger.info(`Renamed category "${from}" to "${to}".`)
+  }
+
+  const categoryIds: Record<string, string> = {}
+  for (const category of CATALOG_CATEGORIES) {
+    const existing = await findCategory(category.handle)
+    if (existing) {
+      categoryIds[category.handle] = existing.id
       continue
     }
     const { result } = await createProductCategoriesWorkflow(container).run({
       input: {
         product_categories: [
-          { name: category.name, handle: category.handle, is_active: true, rank },
+          {
+            name: category.name,
+            handle: category.handle,
+            is_active: category.is_active,
+          },
         ],
       },
     })
     categoryIds[category.handle] = result[0].id
     logger.info(`Created category "${category.name}".`)
+  }
+
+  for (const [from, to] of Object.entries(MERGED_CATEGORIES)) {
+    const { data: merged } = await query.graph({
+      entity: "product_category",
+      fields: ["id", "products.id", "products.categories.id"],
+      filters: { handle: from },
+    })
+    if (!merged[0]) {
+      continue
+    }
+    const oldId = merged[0].id
+    const products = (merged[0].products ?? []).filter((p) => !!p)
+    if (products.length > 0) {
+      await updateProductsWorkflow(container).run({
+        input: {
+          products: products.map((p) => {
+            const kept = (p.categories ?? [])
+              .map((c) => c?.id)
+              .filter((id): id is string => !!id && id !== oldId)
+            return {
+              id: p.id,
+              category_ids: [...new Set([...kept, categoryIds[to]])],
+            }
+          }),
+        },
+      })
+    }
+    await deleteProductCategoriesWorkflow(container).run({ input: [oldId] })
+    logger.info(
+      `Moved ${products.length} products from "${from}" to "${to}" and removed "${from}".`
+    )
+  }
+
+  // Ranks follow the catalog order; Medusa shifts the siblings on each update.
+  for (const [rank, category] of CATALOG_CATEGORIES.entries()) {
+    const current = await findCategory(category.handle)
+    if (current && current.rank !== rank) {
+      await updateProductCategoriesWorkflow(container).run({
+        input: { selector: { id: current.id }, update: { rank } },
+      })
+    }
   }
 
   // --- Products with catering info ---------------------------------------

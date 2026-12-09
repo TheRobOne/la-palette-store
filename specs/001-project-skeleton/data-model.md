@@ -40,22 +40,26 @@ not part of `predeploy`:
 npx medusa exec ./src/scripts/seed-catalog.ts   # after the seed
 ```
 
-It deletes all `test-` products (catering info cascades) and the `finger-food` category,
-then creates — idempotently by `handle` — the categories and products from
-`apps/backend/src/scripts/data/catalog.ts`. Current content (2026-10-05): a working
-baseline mirrored from megustacatering.pl, to be replaced with La Palette texts and
-prices before launch.
+It deletes all `test-` products (catering info cascades), then creates — idempotently by
+`handle` — the categories and products from `apps/backend/src/scripts/data/catalog.ts`.
+Category changes are migrated in place on an existing database: `przerwy-kawowe` is renamed
+to `przerwa-kawowa`; the products of `bowle` move to `dania-obiadowe` and those of `desery`
+to `boxy-slodkie`, after which both old categories are deleted. Category ranks are reset to
+the catalog order. Current content (2026-10-05): a working baseline mirrored from
+megustacatering.pl, to be replaced with La Palette texts and prices before launch.
+
+Category list as sent by the manager (2026-12-09):
 
 | Category (`handle`, rank order) | Products | Pricing |
 |---|---|---|
 | `boxy-wytrawne` "Boxy wytrawne" | 20 | per box (4–6 persons), `piece`, min 1 |
-| `boxy-slodkie` "Boxy słodkie" | 3 | per box, `piece`, min 1 |
+| `boxy-slodkie` "Boxy słodkie" | 7 (3 boxes + 4 desserts) | box: `piece`, min 1; dessert: `piece`, min 10 |
+| `finger-food` "Finger food" | 0 — products to be assigned | — |
+| `dania-obiadowe` "Dania obiadowe" | 26 (21 dishes + 5 bowls) | `portion` / `piece`, min 10; bowl: `piece`, min 5 |
 | `dla-dzieci` "Dla dzieci" | 2 | per box, `piece`, min 1 |
-| `przerwy-kawowe` "Przerwy kawowe" | 3 | `person`, min 12 |
-| `dania-obiadowe` "Dania obiadowe" | 21 | `portion` / `piece`, min 10 |
-| `bowle` "Bowle" | 5 | `piece`, min 5 |
-| `desery` "Desery" | 4 | `piece`, min 10 |
 | `napoje` "Napoje" | 2 | `piece`, min 10 |
+| `przerwa-kawowa` "Przerwa kawowa" | 3 | `person`, min 12 |
+| `kompozycje-sniadaniowe` "Kompozycje śniadaniowe" | 0, created inactive (`is_active = false`) | — |
 
 Catalog rules: 1 variant "Standard" with gross PLN price, `quantity_step = 1`, placeholder
 thumbnail, `metadata.source = "megustacatering.pl"`, box size/weight in `subtitle`.

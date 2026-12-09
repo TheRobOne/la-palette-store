@@ -12,38 +12,19 @@ import type {
 export const CATALOG_SOURCE = "megustacatering.pl"
 
 export const CATALOG_CATEGORIES = [
+  { handle: "boxy-wytrawne", name: "Boxy wytrawne", is_active: true },
+  { handle: "boxy-slodkie", name: "Boxy słodkie", is_active: true },
+  { handle: "finger-food", name: "Finger food", is_active: true },
+  { handle: "dania-obiadowe", name: "Dania obiadowe", is_active: true },
+  { handle: "dla-dzieci", name: "Dla dzieci", is_active: true },
+  { handle: "napoje", name: "Napoje", is_active: true },
+  { handle: "przerwa-kawowa", name: "Przerwa kawowa", is_active: true },
+  // Hidden until the manager launches it; switch it on in Admin.
   {
-    "handle": "boxy-wytrawne",
-    "name": "Boxy wytrawne"
+    handle: "kompozycje-sniadaniowe",
+    name: "Kompozycje śniadaniowe",
+    is_active: false,
   },
-  {
-    "handle": "boxy-slodkie",
-    "name": "Boxy słodkie"
-  },
-  {
-    "handle": "dla-dzieci",
-    "name": "Dla dzieci"
-  },
-  {
-    "handle": "przerwy-kawowe",
-    "name": "Przerwy kawowe"
-  },
-  {
-    "handle": "dania-obiadowe",
-    "name": "Dania obiadowe"
-  },
-  {
-    "handle": "bowle",
-    "name": "Bowle"
-  },
-  {
-    "handle": "desery",
-    "name": "Desery"
-  },
-  {
-    "handle": "napoje",
-    "name": "Napoje"
-  }
 ] as const
 
 export type CatalogProduct = {
@@ -368,7 +349,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Przerwa kawowa Basic",
     "subtitle": null,
     "description": "Warnik · zastawa papierowa eko · kawa rozpuszczalna/sypana/herbata · 2 rodzaje ciasteczek · woda w karafkach",
-    "category": "przerwy-kawowe",
+    "category": "przerwa-kawowa",
     "price": 35,
     "min_quantity": 12,
     "pricing_unit": "person",
@@ -380,7 +361,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Przerwa kawowa Standard",
     "subtitle": null,
     "description": "Ekspres + warnik · zastawa papierowa eko · kawa ziarnista/rozpuszczalna/sypana/herbata kilka rodzajów · 4 rodzaje ciasteczek · woda w karafkach",
-    "category": "przerwy-kawowe",
+    "category": "przerwa-kawowa",
     "price": 40,
     "min_quantity": 12,
     "pricing_unit": "person",
@@ -392,7 +373,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Przerwa kawowa Premium",
     "subtitle": null,
     "description": "Ekspres + warnik · zastawa porcelanowa · kawa ziarnista/rozpuszczalna/sypana/herbata kilka rodzajów · 4 rodzaje ciasteczek · woda w karafkach",
-    "category": "przerwy-kawowe",
+    "category": "przerwa-kawowa",
     "price": 60,
     "min_quantity": 12,
     "pricing_unit": "person",
@@ -658,7 +639,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Bowl Skandynawski",
     "subtitle": null,
     "description": "Pieczony ziemniak, łosoś wędzony, feta, rukola, kapary, jajko, koperek i delikatny majonez.",
-    "category": "bowle",
+    "category": "dania-obiadowe",
     "price": 23,
     "min_quantity": 5,
     "pricing_unit": "piece",
@@ -670,7 +651,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Bowl Orientalny",
     "subtitle": null,
     "description": "Ryż, wołowina po tajsku, goma wakame, daikon, sezam, szczypior i płatki chili.",
-    "category": "bowle",
+    "category": "dania-obiadowe",
     "price": 23,
     "min_quantity": 5,
     "pricing_unit": "piece",
@@ -682,7 +663,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Bowl Cezar",
     "subtitle": null,
     "description": "Ryż, soczysta pierś z kurczaka, mix sałat, pomidorki koktajlowe, parmezan i klasyczny dressing Cezar.",
-    "category": "bowle",
+    "category": "dania-obiadowe",
     "price": 23,
     "min_quantity": 5,
     "pricing_unit": "piece",
@@ -694,7 +675,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Bowl Burrito",
     "subtitle": null,
     "description": "Ryż, chili con carne, guacamole, pomidorki koktajlowe, papryka, kolendra i płatki chili.",
-    "category": "bowle",
+    "category": "dania-obiadowe",
     "price": 23,
     "min_quantity": 5,
     "pricing_unit": "piece",
@@ -706,7 +687,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Bowl Wegański",
     "subtitle": null,
     "description": "Komosa, szpinak, grillowana cukinia, marynowana czerwona kapusta, pomidorki, nerkowce i sos orzechowy.",
-    "category": "bowle",
+    "category": "dania-obiadowe",
     "price": 23,
     "min_quantity": 5,
     "pricing_unit": "piece",
@@ -721,7 +702,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Lotus",
     "subtitle": null,
     "description": "Słodki słoik z kremem Lotus",
-    "category": "desery",
+    "category": "boxy-slodkie",
     "price": 15,
     "min_quantity": 10,
     "pricing_unit": "piece",
@@ -733,7 +714,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Oreo",
     "subtitle": null,
     "description": "Słodki słoik z ciastkami Oreo",
-    "category": "desery",
+    "category": "boxy-slodkie",
     "price": 15,
     "min_quantity": 10,
     "pricing_unit": "piece",
@@ -745,7 +726,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Kinder Bueno",
     "subtitle": null,
     "description": "Słodki słoik z kremem Kinder Bueno",
-    "category": "desery",
+    "category": "boxy-slodkie",
     "price": 15,
     "min_quantity": 10,
     "pricing_unit": "piece",
@@ -757,7 +738,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     "title": "Skyrnik na zimno z granolą i polewą mango–marakuja",
     "subtitle": null,
     "description": "Skyr na zimno, granola, polewa mango–marakuja",
-    "category": "desery",
+    "category": "boxy-slodkie",
     "price": 15,
     "min_quantity": 10,
     "pricing_unit": "piece",
